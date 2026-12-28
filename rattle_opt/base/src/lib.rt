@@ -27,6 +27,22 @@ pub fn synstack_contains_base(
     found
 }
 
+/// Single-step skip over the current matching syntax-group run (fixing the upstream
+/// double-increment bug that skipped single-character separators).
+pub fn skip_current_run_base(flags: &[u8], start: usize) -> usize
+    requires { start ≤ length flags.now }
+    ensures { specs.is_first_nonmatch flags.now start result }
+{
+    let mut i = start;
+    'skip: while i < flags.len() {
+        if flags[i] == 0 {
+            return i;
+        }
+        i += 1;
+    }
+    i
+}
+
 #[test]
 fn test_synstack_contains_base() {
     let trans_map: [u32; 4] = [0, 3, 2, 3];
@@ -34,4 +50,6 @@ fn test_synstack_contains_base() {
     assert!(synstack_contains_base(&stack, &trans_map, 1, false));
     assert!(!synstack_contains_base(&stack, &trans_map, 3, false));
     assert!(synstack_contains_base(&stack, &trans_map, 3, true));
+    let flags: [u8; 3] = [1, 0, 1];
+    assert!(skip_current_run_base(&flags, 0) == 1);
 }

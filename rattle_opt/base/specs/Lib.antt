@@ -34,3 +34,11 @@ abbrev pub stack_in_bounds : List ℕ → ℕ → Type 0
 stack_in_bounds stack cap =
   (j : ℕ) → j < length stack →
     elim (get_elem? stack j) [ None ↦ false ≡ true | Some sid ↦ sid < cap ]
+
+-- Property: `r` is the exact first index >= `start` where `in_group_flags[r] == 0` (or `length flags`).
+abbrev pub is_first_nonmatch : List ℕ → ℕ → ℕ → Type 0
+is_first_nonmatch flags start r =
+  (start ≤ r)
+  × (r ≤ length flags)
+  × ((j : ℕ) → start ≤ j → j < r → get_elem? flags j ≢ Some 0)
+  × (r < length flags → get_elem? flags r ≡ Some 0)

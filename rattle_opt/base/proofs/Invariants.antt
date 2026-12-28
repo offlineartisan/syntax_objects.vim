@@ -1,9 +1,19 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
-from Rattle.syntax_objects_base.crate.given use synstack_contains_base-given
+from Rattle.syntax_objects_base.crate.given use skip_current_run_base-given, synstack_contains_base-given
 from Rattle.syntax_objects_base.specs use stack_matches_spec
-from RattleGenerated.Prelude use length, ◌-◌, ◌≤◌, ◌≡◌
+from RattleGenerated.Prelude use Some, length, ℕ, ◌-◌, ◌<◌, ◌≤◌, ◌≡◌, ◌≢◌
+from native.List use get_elem?
+
+abbrev pub skip_current_run_base {𝓁} : skip_current_run_base-given {𝓁, _}
+skip_current_run_base = record {
+  skip = λ now.
+    (now.args.start ≤ now.i)
+    × (now.i ≤ length now.flags.now)
+    × ((j : ℕ) → now.args.start ≤ j → j < now.i → get_elem? now.flags.now j ≢ Some 0);
+  skip-measure = λ now. length now.flags - now.i;
+}
 
 abbrev pub synstack_contains_base {𝓁} : synstack_contains_base-given {𝓁, _}
 synstack_contains_base = record {

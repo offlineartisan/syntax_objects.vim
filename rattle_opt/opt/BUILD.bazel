@@ -1,0 +1,16 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+rattle_library(
+    name = "syntax_objects_opt",
+    deps = [
+        "//base:syntax_objects_base",
+        "@rattle//library/std",
+    ],
+    visibility = ["//:__subpackages__"],
+)
+
+rattle_test(
+    name = "syntax_objects_opt_test",
+    size = "small",
+    crate = ":syntax_objects_opt",
+)

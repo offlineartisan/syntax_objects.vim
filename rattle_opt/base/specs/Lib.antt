@@ -1,0 +1,36 @@
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, None, Some, cond, eqb, false, length, leb, ltb, true, ℕ, ◌&&◌, ◌||◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌≡◌, ◌≢◌, ◌↔◌
+from native.List use get_elem?
+
+abbrev pub id_matches_spec : List ℕ → ℕ → Bool → ℕ → Bool
+id_matches_spec trans_map target check_trans sid =
+  eqb sid target
+  || (check_trans && elim (get_elem? trans_map sid) [ None ↦ false | Some t ↦ eqb t target ])
+
+abbrev pub stack_matches_spec : List ℕ → List ℕ → ℕ → Bool → ℕ → Bool
+stack_matches_spec _ _ _ _ zero = false
+stack_matches_spec stack trans_map target check_trans (suc k) =
+  elim (get_elem? stack k) [
+    None ↦ stack_matches_spec stack trans_map target check_trans k
+  | Some sid ↦
+      cond (id_matches_spec trans_map target check_trans sid)
+        true
+        (stack_matches_spec stack trans_map target check_trans k)
+  ]
+
+-- Memoization table invariant: lut[sid] != 0 iff id_matches_spec trans_map target check_trans sid == true
+abbrev pub lut_valid : List ℕ → List ℕ → ℕ → Bool → Type 0
+lut_valid lut trans_map target check_trans =
+  (length lut ≡ length trans_map)
+  × ((sid : ℕ) → sid < length lut →
+      elim (get_elem? lut sid) [
+        None ↦ false ≡ true
+      | Some flag ↦ (eqb flag 0 ≡ false) ↔ (id_matches_spec trans_map target check_trans sid ≡ true)
+      ])
+
+-- All stack elements are valid indices into trans_map
+abbrev pub stack_in_bounds : List ℕ → ℕ → Type 0
+stack_in_bounds stack cap =
+  (j : ℕ) → j < length stack →
+    elim (get_elem? stack j) [ None ↦ false ≡ true | Some sid ↦ sid < cap ]

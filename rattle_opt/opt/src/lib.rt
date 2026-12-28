@@ -1,0 +1,67 @@
+#![targets("x86_64-linux")]
+#![total]
+
+//! Memoized synID lookup table membership check for syntax_objects.vim,
+//! proved functionally equivalent to `syntax_objects_base::synstack_contains_base`.
+
+ghost {
+    from Rattle.syntax_objects_base.specs use
+        id_matches_spec, lut_valid, stack_in_bounds, stack_matches_spec
+};
+
+/// Build the per-search synID -> bool lookup table once per target group.
+pub fn build_match_lut_opt(
+    trans_map: &[u32],
+    target: u32,
+    check_trans: bool,
+    lut: &mut [u8],
+)
+    requires { length lut.old ≡ length trans_map.now }
+    ensures { lut_valid lut.new trans_map.now target check_trans }
+{
+    let mut sid: usize = 0;
+    'fill: while sid < trans_map.len() {
+        let t = trans_map[sid];
+        let matched = sid == (target as usize) || (check_trans && t == target);
+        lut[sid] = if matched { 1 } else { 0 };
+        sid += 1;
+    }
+}
+
+/// O(1)-per-synID cached check over a cell's synstack, proved identical to `stack_matches_spec`.
+pub fn synstack_contains_cached_opt(
+    stack: &[u32],
+    lut: &[u8],
+    trans_map: &[u32],
+    target: u32,
+    check_trans: bool,
+) -> bool
+    requires {
+        lut_valid lut.now trans_map.now target check_trans
+        × stack_in_bounds stack.now (length trans_map.now)
+    }
+    ensures { result ≡ stack_matches_spec stack.now trans_map.now target check_trans (length stack.now) }
+{
+    let mut i: usize = 0;
+    let mut found = false;
+    'scan: while i < stack.len() {
+        let sid = stack[i] as usize;
+        if lut[sid] != 0 {
+            found = true;
+        }
+        i += 1;
+    }
+    found
+}
+
+#[test]
+fn test_synstack_cached_matches_base() {
+    let trans_map: [u32; 4] = [0, 3, 2, 3];
+    let mut lut: [u8; 4] = [0, 0, 0, 0];
+    build_match_lut_opt(&trans_map, 3, true, &mut lut);
+    let stack: [u32; 2] = [1, 2];
+    assert!(
+        synstack_contains_cached_opt(&stack, &lut, &trans_map, 3, true)
+            == syntax_objects_base::synstack_contains_base(&stack, &trans_map, 3, true)
+    );
+}

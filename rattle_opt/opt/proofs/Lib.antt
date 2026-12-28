@@ -1,0 +1,38 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use with_elements
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_set_other, at_set_same
+from native.List use lengths
+from Rattle.syntax_objects_opt.crate.needs use
+    build_match_lut_opt-fill-preserved-goal,
+    synstack_contains_cached_opt-in_bounds-lut-goal,
+    synstack_contains_cached_opt-scan-preserved-goal
+from RattleGenerated.Prelude use ℕ, inl, inr, ◌<◌, ◌≡◌, ◌⊎◌
+
+pub ruleset default_tactic = (with_elements)
+
+pub build_match_lut_opt-fill-preserved {𝓁} : build_match_lut_opt-fill-preserved-goal {𝓁}
+build_match_lut_opt-fill-preserved known =
+  ( omega
+  , grind (lengths)
+  , λ k hk.
+      let cases : (k < known.fill.sid) ⊎ (k ≡ known.fill.sid) = omega in
+      elim cases [
+        inl lt ↦
+          let prev = known.fill.invariant.2 k lt in
+          grind (prev, at_set_other)
+      | inr eq ↦ grind (eq, at_set_same, known.element-trans_map.is)
+      ]
+  )
+
+pub synstack_contains_cached_opt-in_bounds-lut {𝓁} : synstack_contains_cached_opt-in_bounds-lut-goal {𝓁}
+synstack_contains_cached_opt-in_bounds-lut known =
+  let h = known.requires.1 known.scan.i omega in
+  grind (h, known.element-stack.is, known.requires.0.0)
+
+pub synstack_contains_cached_opt-scan-preserved {𝓁} : synstack_contains_cached_opt-scan-preserved-goal {𝓁}
+synstack_contains_cached_opt-scan-preserved known =
+  let h_in = known.requires.1 known.scan.i omega in
+  let h_lut = known.requires.0.1 known.element-stack.value (grind (h_in, known.element-stack.is, known.requires.0.0)) in
+  grind (h_lut, known.element-stack.is, known.element-lut.is)

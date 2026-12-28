@@ -1,0 +1,12 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use with_elements
+from Rattle.syntax_objects_base.crate.needs use synstack_contains_base-in_bounds-trans_map-goal
+
+pub ruleset default_tactic = (with_elements)
+
+pub synstack_contains_base-in_bounds-trans_map {𝓁} : synstack_contains_base-in_bounds-trans_map-goal {𝓁}
+synstack_contains_base-in_bounds-trans_map known =
+  let h = known.requires known.scan.i omega in
+  grind (h, known.element-stack.is)

@@ -1,0 +1,28 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.syntax_objects_opt.crate.given use build_match_lut_opt-given, synstack_contains_cached_opt-given
+from Rattle.syntax_objects_base.specs use id_matches_spec, stack_matches_spec
+from RattleGenerated.Prelude use Bool, None, Some, eqb, false, length, true, ℕ, ◌-◌, ◌<◌, ◌≤◌, ◌≡◌, ◌↔◌
+from native.List use get_elem?
+
+abbrev pub build_match_lut_opt {𝓁} : build_match_lut_opt-given {𝓁, _}
+build_match_lut_opt = record {
+  fill = λ now.
+    (now.sid ≤ length now.trans_map.now)
+    × (length now.lut.old ≡ length now.trans_map.now)
+    × ((k : ℕ) → k < now.sid →
+        elim (get_elem? now.lut.old k) [
+          None ↦ false ≡ true
+        | Some flag ↦ (eqb flag 0 ≡ false) ↔ (id_matches_spec now.trans_map.now now.target now.check_trans k ≡ true)
+        ]);
+  fill-measure = λ now. length now.trans_map - now.sid;
+}
+
+abbrev pub synstack_contains_cached_opt {𝓁} : synstack_contains_cached_opt-given {𝓁, _}
+synstack_contains_cached_opt = record {
+  scan = λ now.
+    (now.i ≤ length now.stack.now)
+    × (now.found ≡ stack_matches_spec now.stack.now now.trans_map.now now.target now.check_trans now.i);
+  scan-measure = λ now. length now.stack - now.i;
+}

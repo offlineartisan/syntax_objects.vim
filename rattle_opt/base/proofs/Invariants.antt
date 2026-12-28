@@ -1,0 +1,14 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.syntax_objects_base.crate.given use synstack_contains_base-given
+from Rattle.syntax_objects_base.specs use stack_matches_spec
+from RattleGenerated.Prelude use length, ◌-◌, ◌≤◌, ◌≡◌
+
+abbrev pub synstack_contains_base {𝓁} : synstack_contains_base-given {𝓁, _}
+synstack_contains_base = record {
+  scan = λ now.
+    (now.i ≤ length now.stack.now)
+    × (now.found ≡ stack_matches_spec now.stack.now now.trans_map.now now.target now.check_trans now.i);
+  scan-measure = λ now. length now.stack - now.i;
+}
